@@ -20,6 +20,8 @@ from teksten_meldingen import meldingen_nl, meldingen_en, meldingen_de
 from keuze_teksten import keuze_teksten_nl, keuze_teksten_en, keuze_teksten_de
 from utils import icon_from_text
 
+from spellcheck import SpellChecker
+from PyQt6.QtCore import QRegularExpression, QUrl, Qt
 
 
 class Markdown_Editor_Menu(QMainWindow):
@@ -945,6 +947,40 @@ class Markdown_Editor_Menu(QMainWindow):
 
     def keuze_10(self):
         self.editor.insertPlainText(self.keuze_teksten_inhoud["Keuze 10"])
+
+
+    def spellcheck(self):
+        QMessageBox.information(self, self.meldingen["Spellcheck"], f"{self.meldingen['Spelling controleren']}\n{self.meldingen['Dit kan lang duren']}\n{self.meldingen['Heb dan geduld.']}\n{self.meldingen['Als het klaar is krijg je daar een melding van.']}")
+        if not hasattr(self, "spellchecker"):
+            self.spellchecker = SpellChecker()
+        text = self.editor.toPlainText()
+        matches = self.spellchecker.check(text)
+        file = self.file_label.text()
+        verslag = f"Spellingcontrole verslag voor {file}:\n\n"
+        for match in matches:
+            line, column = match.get_line_and_column(text)
+            cursor = self.editor.textCursor()
+            block = self.editor.document().findBlockByNumber(line - 1)
+            if block.isValid():
+                pos = block.position() + column - 1
+            start = pos
+            end = pos + match.error_length
+            word = self.get_word_from_line_column(line, column, match.error_length)
+            verslag += f"Fout: regel:{line} kolom:{column} {word}\nSuggesties: {match.replacements[:5]}\n"
+
+            cursor.setPosition(start)
+            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            fmt = cursor.charFormat()
+            fmt.setUnderlineColor(Qt.GlobalColor.red)
+            fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
+            cursor.setCharFormat(fmt)
+        
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        verslaglocatie = self.mijn_configuratie["opslaglocatie"] + f"/spellcheck_report_{timestamp}.txt"
+        with open(verslaglocatie, "w") as f:
+            f.write(verslag)
+        QMessageBox.information(self, self.meldingen["Spellcheck"], f"{self.meldingen['Spellingcontrole voltooid!']} {len(matches)} {self.meldingen['fouten gevonden.']}\n{self.meldingen['Verslag opgeslagen in']} {verslaglocatie}")
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

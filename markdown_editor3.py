@@ -46,7 +46,7 @@ from markdownify import markdownify as md
 
 from _fontsize import fontsize_counts
 
-from spellcheck import SpellChecker
+
 
 # instellingen importeren
 from config import FRONTMATTER_TEXT, FRONTMATTER_TEXT_EPUB, configuratie, font_sizes
@@ -1619,6 +1619,7 @@ identifier: {identifier}
         
         md_text = self.editor.toPlainText()
         chapter_texts = self.markdown_to_text_per_chapter(md_text)
+        print("Aantal hoofdstukken:", len(chapter_texts))
 
         naam_zonder_ext = Path(path).stem if not naam else naam
         pathmap = str(Path(path).parent) if not tts else path
@@ -1639,36 +1640,6 @@ identifier: {identifier}
                 #QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
         QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
 
-
-    def spellcheck(self):
-        QMessageBox.information(self, self.meldingen["Spellcheck"], f"{self.meldingen['Spelling controleren']}\n{self.meldingen['Dit kan lang duren']}\n{self.meldingen['Heb dan geduld.']}\n{self.meldingen['Als het klaar is krijg je daar een melding van.']}")
-        if not hasattr(self, "spellchecker"):
-            self.spellchecker = SpellChecker()
-        text = self.editor.toPlainText()
-        matches = self.spellchecker.check(text)
-        verslag = "Spellingcontrole verslag:\n\n"
-        for match in matches:
-            line, column = match.get_line_and_column(text)
-            cursor = self.editor.textCursor()
-            block = self.editor.document().findBlockByNumber(line - 1)
-            if block.isValid():
-                pos = block.position() + column - 1
-            start = pos
-            end = pos + match.error_length
-            word = self.get_word_from_line_column(line, column, match.error_length)
-            verslag += f"Fout: regel:{line} kolom:{column} {word}\nSuggesties: {match.replacements[:5]}\n"
-
-            cursor.setPosition(start)
-            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
-            fmt = cursor.charFormat()
-            fmt.setUnderlineColor(Qt.GlobalColor.red)
-            fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
-            cursor.setCharFormat(fmt)
-        
-        verslaglocatie = self.mijn_configuratie["opslaglocatie"] + "/spellcheck_report.txt"
-        with open(verslaglocatie, "w") as f:
-            f.write(verslag)
-        QMessageBox.information(self, self.meldingen["Spellcheck"], f"{self.meldingen['Spellingcontrole voltooid!']} {len(matches)} {self.meldingen['fouten gevonden.']}\n{self.meldingen['Verslag opgeslagen in']} {verslaglocatie}")
 
     def go_to_line_column(self, line, column):
         cursor = self.editor.textCursor()
