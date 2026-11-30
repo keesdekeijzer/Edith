@@ -975,12 +975,27 @@ class Markdown_Editor_Menu(QMainWindow):
             fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
             cursor.setCharFormat(fmt)
         
-        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = self.time_stamp()
         verslaglocatie = self.mijn_configuratie["opslaglocatie"] + f"/spellcheck_report_{timestamp}.txt"
         with open(verslaglocatie, "w") as f:
             f.write(verslag)
         QMessageBox.information(self, self.meldingen["Spellcheck"], f"{self.meldingen['Spellingcontrole voltooid!']} {len(matches)} {self.meldingen['fouten gevonden.']}\n{self.meldingen['Verslag opgeslagen in']} {verslaglocatie}")
 
+    def time_stamp(self):
+        return datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    def lichte_modus(self):
+        self.mijn_configuratie["darkmode"] = 'light'
+        self.setStyleSheet('')
+
+    def donkere_modus(self):
+        self.mijn_configuratie["darkmode"] = 'dark'
+        self.setStyleSheet(styles.dark_mode_style)
+        
+
+    def blauwe_modus(self):
+        self.mijn_configuratie["darkmode"] = 'blue'
+        self.setStyleSheet(styles.blue_mode_style)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

@@ -281,18 +281,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
 
 
 
-    def lichte_modus(self):
-        self.mijn_configuratie["darkmode"] = 'light'
-        self.setStyleSheet('')
 
-    def donkere_modus(self):
-        self.mijn_configuratie["darkmode"] = 'dark'
-        self.setStyleSheet(styles.dark_mode_style)
-        
-
-    def blauwe_modus(self):
-        self.mijn_configuratie["darkmode"] = 'blue'
-        self.setStyleSheet(styles.blue_mode_style)
         
 
     def font(self):
@@ -1339,6 +1328,11 @@ identifier: {identifier}
             else:
                 nw_text += regel + "\n"    
         self.editor.setPlainText(nw_text)
+        # label aanpassen met bestandsnaam
+        self.set_window_title(self.meldingen["Geen naam"])
+        self.current_path = None 
+        self.statusBar().showMessage(self.meldingen["Nieuw Bestand"])
+        self.set_file_label("?")        
         QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["EPUB-boek geïmporteerd!"])
 
     def extract_footnotes_from_html(self, html):
