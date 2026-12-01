@@ -997,6 +997,99 @@ class Markdown_Editor_Menu(QMainWindow):
         self.mijn_configuratie["darkmode"] = 'blue'
         self.setStyleSheet(styles.blue_mode_style)
 
+
+    def alle_romeinse_cijfers_vervangen(self):
+        QMessageBox.about(self, self.meldingen["Alle Romeinse cijfers vervangen"], 
+                              self.meldingen["Dit vervangt alle Romeinse cijfers die alleen op een regel staan, of die aan het einde van een regel staan."])
+        genormaliseerde_tekst = ""
+        aantal_vervangen = 0
+        regellijst = self.editor.toPlainText().split('\n')
+        for n, r in enumerate(regellijst):
+            woorden = r.split()
+            aantal_woorden = len(woorden)
+            if aantal_woorden > 0:
+                if woorden[aantal_woorden - 1].endswith("."):
+                    if self.is_dit_een_romeins_cijfer(woorden[aantal_woorden - 1][:-1]):
+                        woorden[aantal_woorden - 1] = self.romeinse_cijfers_omzetten(woorden[aantal_woorden - 1][:-1]) + "."
+                        aantal_vervangen += 1
+                if self.is_dit_een_romeins_cijfer(woorden[aantal_woorden - 1]):
+                    woorden[aantal_woorden - 1] = self.romeinse_cijfers_omzetten(woorden[aantal_woorden - 1]) + "."
+                    aantal_vervangen += 1
+            if aantal_woorden > 2:
+                if woorden[0]=="#" or woorden[0]=="##" or woorden[0]=="###" or woorden[0]=="####" or woorden[0]=="#####":
+                    if self.is_dit_een_romeins_cijfer(woorden[2]):
+                        woorden[2] = self.romeinse_cijfers_omzetten(woorden[2])
+                        aantal_vervangen += 1
+                    elif woorden[2].endswith(".") and self.is_dit_een_romeins_cijfer(woorden[2][:-1]):
+                        woorden[2] = self.romeinse_cijfers_omzetten(woorden[2][:-1]) + "."
+                        aantal_vervangen += 1
+            genormaliseerde_regel = ' '.join(woorden)
+            if n == len(regellijst) -1:
+                genormaliseerde_tekst += genormaliseerde_regel
+                # bij de laatste regel hoeft er geen \n te worden toegevoegd
+            else:
+                genormaliseerde_tekst += genormaliseerde_regel + "\n" 
+        self.editor.setPlainText(genormaliseerde_tekst)
+        #print("aantal vervangingen van Romeinse cijfers:", aantal_vervangen)
+        
+    def romeinse_cijfers_vervangen(self):
+        # indien er een selectie is, dan alleen de selectie omzetten
+        selectie = self.editor.textCursor()
+        spatie_begin = False
+        spatie_eind = False
+        
+        if selectie.hasSelection():
+            geselecteerde_tekst = selectie.selectedText()
+            if geselecteerde_tekst.startswith(" "):
+                spatie_begin = True
+            if geselecteerde_tekst.endswith(" "):
+                spatie_eind = True
+            cijfers = self.romeinse_cijfers_omzetten(geselecteerde_tekst.strip())
+            if spatie_begin:
+                cijfers = " " + cijfers
+            if spatie_eind:
+                cijfers = cijfers + " "
+            selectie.insertText(cijfers)
+        else:
+            QMessageBox.about(self, self.meldingen["Geen Selectie"], 
+                              self.meldingen["Selecteer eerst tekst om om te zetten naar cijfers."])
+
+   
+
+    def romeinse_cijfers_omzetten(self, romein_str):
+        rom_num = {
+            'I': 1,
+            'V': 5,
+            'X': 10,
+            'L': 50,
+            'C': 100,
+            'D': 500,
+            'M': 1000
+        }
+        if self.is_dit_een_romeins_cijfer(romein_str):
+            reeks = []
+            getal = 0
+            for letter in romein_str:
+                reeks.append(rom_num[letter])
+            for i, cijfer in enumerate(reeks):
+                if i < len(reeks)-1:
+                    if cijfer < reeks[i+1]:
+                        cijfer = cijfer * -1
+                getal += cijfer
+            return str(getal)
+        else:
+            return romein_str
+            
+
+    def is_dit_een_romeins_cijfer(self, romein_str):
+        for letter in romein_str:
+            if letter not in "IVXLCDM":
+                return False
+        return True    
+
+
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
