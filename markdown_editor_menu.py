@@ -404,7 +404,12 @@ class Markdown_Editor_Menu(QMainWindow):
         self.inner_h_layout = QHBoxLayout()
 
         self.file_label = QLabel("?")  # bestandsnaam
-        self.file_label.setStyleSheet(styles.file_label_style)
+        if self.color_mode == "light":
+            self.file_label.setStyleSheet(styles.file_label_style_light)
+        elif self.color_mode == "dark":
+            self.file_label.setStyleSheet(styles.file_label_style_dark)
+        else:
+            self.file_label.setStyleSheet(styles.file_label_style_blue)
         self.file_label.setMinimumHeight(30)
         self.file_label.setMaximumHeight(60)
 

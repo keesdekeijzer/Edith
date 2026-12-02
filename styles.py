@@ -139,6 +139,11 @@ QStatusBar {
 QStatusBar QLabel {
     color: #e6e6e6;
 }
+
+QLabel {
+    color: #e6e6e6;
+    background-color: #2b2b2b;
+}
 """
 
 lijn_style = """
@@ -286,11 +291,29 @@ QScrollBar::handle:selected{
 }
 """
 
-file_label_style = """
-QLabel {
-    font-size: 14px;
-    font-weight: bold;
-    color: #333;
-}
-"""
+file_label_style_dark = """
+    QLabel {
+        font-size: 14px;
+        font-weight: bold;
+        color: #e6e6e6;
+        background-color: #2b2b2b;
+    }
+    """
 
+file_label_style_light = """
+    QLabel {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+        background-color: #f0f0f0;
+    }
+    """
+
+file_label_style_blue = """
+    QLabel {
+        font-size: 14px;
+        font-weight: bold;
+        color: #FFFFFF;
+        background-color: #0000AA;
+    }
+    """
