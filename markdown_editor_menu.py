@@ -10,6 +10,8 @@ from code_editor import CodeEditor
 from highlighter_markdown import MarkdownHighlighter
 from keuze_teksten_inhoud import keuze_teksten_inhoud, keuze_teksten_naam
 # Import the styles from styles.py  
+from memo import Memo
+from memolijst import MemoLijst
 import my_constants
 from outline_panel import OutlinePanel
 import styles
@@ -1092,7 +1094,13 @@ class Markdown_Editor_Menu(QMainWindow):
                 return False
         return True    
 
+    def memo(self):
+        self.memo_venster = Memo()
+        self.memo_venster.show()
 
+    def memolijst(self):
+        self.memo_lijst_venster = MemoLijst()
+        self.memo_lijst_venster.show()
 
 
 if __name__ == "__main__":

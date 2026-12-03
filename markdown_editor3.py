@@ -349,13 +349,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
         fm = FRONTMATTER_TEXT_EPUB
         self.editor.insertPlainText(fm)
 
-    def memo(self):
-        self.memo_venster = Memo()
-        self.memo_venster.show()
 
-    def memolijst(self):
-        self.memo_lijst_venster = MemoLijst()
-        self.memo_lijst_venster.show()
 
     def dialog_critical(self, s):
         dlg = QMessageBox(self)
