@@ -1103,6 +1103,24 @@ class Markdown_Editor_Menu(QMainWindow):
         self.memo_lijst_venster.show()
 
 
+
+    def md_link(self):
+        pathname = QFileDialog.getOpenFileName(self, self.meldingen["Bestand openen"], self.mijn_configuratie["opslaglocatie"], self.meldingen["Alle bestanden"])
+        if pathname[0]:
+            bestandsnaam = pathname[0].split('/')[-1]
+            md_code = f"[{bestandsnaam}]({pathname[0]})"
+            self.editor.insertPlainText(md_code)
+
+    def paragraafteken_invoegen(self):
+        self.editor.insertPlainText("§")
+
+    def md_afbeelding(self):
+        pathname = QFileDialog.getOpenFileName(self, self.meldingen["Afbeelding openen"], self.mijn_configuratie["opslaglocatie"], self.meldingen["Afbeeldingen (*.png *.jpg *.jpeg *.bmp *.gif);;Alle bestanden (*)"])
+        if pathname[0]:
+            bestandsnaam = pathname[0].split('/')[-1]
+            md_code = f"![{bestandsnaam}]({pathname[0]})"
+            self.editor.insertPlainText(md_code)
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
