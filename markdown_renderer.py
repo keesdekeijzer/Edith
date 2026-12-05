@@ -24,6 +24,21 @@ def render_markdown(text: str, color_mode: str = "light", stijl: dict = {}) -> s
         voorgrondkleur = stijl.get("voorgrondkleur", voorgrondkleur)
         achtergrondkleur = stijl.get("achtergrondkleur", achtergrondkleur)
 
+    jscript = r"""
+    <script>
+            document.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
+            const slug = heading.textContent
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "") // accenten verwijderen
+                .replace(/[^\w\s-]/g, "")        // leestekens verwijderen
+                .replace(/\s+/g, "-");
+    
+            heading.id = slug;
+            });
+        </script>
+    """
 
     # Eenvoudige HTML template
     return f"""
@@ -64,6 +79,8 @@ def render_markdown(text: str, color_mode: str = "light", stijl: dict = {}) -> s
     </head>
     <body>
         {html}
+        {jscript}
+
     </body>
     </html>
     """

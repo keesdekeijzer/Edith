@@ -5,7 +5,7 @@ import sys
 from PyQt6 import QtWidgets
 from PyQt6.QtWidgets import QApplication, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
 import yaml
-from PyQt6.QtGui import QAction, QColor, QIntValidator, QTextCharFormat, QTextCursor
+from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
 from highlighter_markdown import MarkdownHighlighter
 from keuze_teksten_inhoud import keuze_teksten_inhoud, keuze_teksten_naam
@@ -1120,6 +1120,22 @@ class Markdown_Editor_Menu(QMainWindow):
             bestandsnaam = pathname[0].split('/')[-1]
             md_code = f"![{bestandsnaam}]({pathname[0]})"
             self.editor.insertPlainText(md_code)
+
+
+    def font(self):
+        from PyQt6.QtWidgets import QFontDialog
+        font, ok = QFontDialog.getFont()
+        if ok:
+            self.editor.setFont(font)
+
+
+    def set_font(self, font_name, font_size):
+        font = QFont(font_name, font_size)
+        self.editor.setFont(font)
+
+    def favoriete_font(self):
+        font_name, font_size = self.mijn_configuratie['favoriete_font']
+        self.set_font(font_name, font_size)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

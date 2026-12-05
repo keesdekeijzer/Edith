@@ -281,26 +281,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
 
 
 
-
-        
-
-    def font(self):
-        from PyQt6.QtWidgets import QFontDialog
-        font, ok = QFontDialog.getFont()
-        if ok:
-            self.editor.setFont(font)
-
-
-    def set_font(self, font_name, font_size):
-        font = QFont(font_name, font_size)
-        self.editor.setFont(font)
-
-    def favoriete_font(self):
-        font_name, font_size = self.mijn_configuratie['favoriete_font']
-        self.set_font(font_name, font_size)
-
-
-
     def over(self):        
         QMessageBox.information(self, self.meldingen["Over Edith"], self.meldingen["Markdown editor met preview."])
 
