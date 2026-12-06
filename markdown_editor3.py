@@ -78,26 +78,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
         LANG_MAP = my_constants.LANG_MAP
 
 
-    def css_actie(self):
-        self.config_venster = CssBewerken(self.taal)
-        self.config_venster.show()
-
-    def html_actie(self):
-        #print("html actie")
-        #self.html_bewerken()
-        bestandsnaam, _ = QFileDialog.getSaveFileName( 
-                       self,            
-                       "HTML opslaan",            
-                       self.mijn_configuratie["opslaglocatie"],            
-                       "HTML-bestanden (*.html *.htm);;Alle bestanden (*.*)"        
-                       )
-        if not bestandsnaam:            
-            return
-        # toHtml() werkt met een callback        
-        self.preview.page().toHtml(            
-            lambda html: self.write_html(bestandsnaam, html)        
-            )
-
     def hello(self):        
         print("Hello!")
 

@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QApplication, QCheckBox, QFileDialog, QFrame, QHBoxL
 import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
+from css_bewerken import CssBewerken
 from highlighter_markdown import MarkdownHighlighter
 from keuze_teksten_inhoud import keuze_teksten_inhoud, keuze_teksten_naam
 # Import the styles from styles.py  
@@ -1136,6 +1137,26 @@ class Markdown_Editor_Menu(QMainWindow):
     def favoriete_font(self):
         font_name, font_size = self.mijn_configuratie['favoriete_font']
         self.set_font(font_name, font_size)
+
+
+    def css_actie(self):
+        self.config_venster = CssBewerken(self.taal)
+        self.config_venster.show()
+
+    def html_actie(self):
+        bestandsnaam, _ = QFileDialog.getSaveFileName( 
+                       self,            
+                       "HTML opslaan",            
+                       self.mijn_configuratie["opslaglocatie"],            
+                       "HTML-bestanden (*.html *.htm);;Alle bestanden (*.*)"        
+                       )
+        if not bestandsnaam:            
+            return
+        # toHtml() werkt met een callback        
+        self.preview.page().toHtml(            
+            lambda html: self.write_html(bestandsnaam, html)        
+            )
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
