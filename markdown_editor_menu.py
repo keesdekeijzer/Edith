@@ -26,10 +26,13 @@ from utils import icon_from_text
 from spellcheck import SpellChecker
 from PyQt6.QtCore import QRegularExpression, QUrl, Qt
 
+from PyQt6.QtCore import QSettings, QStandardPaths
 
 class Markdown_Editor_Menu(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        self.settings = QSettings("Edith", "Edith Markdown Editor")  # Application name and organization
 
         self.mijn_configuratie = self.load_config()
 
@@ -565,11 +568,34 @@ class Markdown_Editor_Menu(QMainWindow):
     
 
     def load_config(self):
+        """
         try:
             with open("config.yaml", "r", encoding='utf-8') as f:
                 config = yaml.safe_load(f)
         except FileNotFoundError:
             config = {}
+        """
+        config = {}
+        database = self.settings.value("database", "/home/kees/Data/memo.db", type=str)
+        darkmode = self.settings.value("darkmode", "light", type=str)
+        opslaglocatie = self.settings.value("opslaglocatie", "/home/kees/Data", type=str)
+        opslaglocatie_keuze_teksten = self.settings.value("opslaglocatie_keuze_teksten", "/home/kees/Data/keuze_teksten.yaml", type=str)
+        language = self.settings.value("language", "nl", type=str)
+        font_path = self.settings.value("font_path", "/home/kees/Data/FreeSerif.ttf", type=str)
+        voorgrondkleur = self.settings.value("voorgrondkleur", "#111111", type=str)
+        achtergrondkleur = self.settings.value("achtergrondkleur", "#FFFFFF", type=str)
+        favoriete_font = self.settings.value("favoriete_font", ["Arial", 12], type=list)
+
+        config["database"] = database
+        config["darkmode"] = darkmode
+        config["opslaglocatie"] = opslaglocatie
+        config["opslaglocatie_keuze_teksten"] = opslaglocatie_keuze_teksten
+        config["language"] = language
+        config["font_path"] = font_path
+        config["voorgrondkleur"] = voorgrondkleur
+        config["achtergrondkleur"] = achtergrondkleur
+        config["favoriete_font"] = favoriete_font
+        #print("Loaded config:", config)
         return config
 
     def load_config_keuze_teksten(self):

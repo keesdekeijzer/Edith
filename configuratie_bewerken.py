@@ -6,6 +6,8 @@ from teksten_config import config_meldingen_de, config_meldingen_en, config_meld
 
 #from config import self.configuratie
 
+from PyQt6.QtCore import QSettings, QStandardPaths
+
 label_stylesheet = """
 QLabel {        
                 background-color: #58db40;        
@@ -36,6 +38,9 @@ class ConfiguratieBewerken(QDialog):
         self.setModal(True)
         #self.setup_ui()
         #self.test()
+
+        self.settings = QSettings("Edith", "Edith Markdown Editor")  # Application name and organization
+        
 
         self.configuratie = self.load_config()  # Load configuration from config.yaml
 
@@ -143,6 +148,7 @@ class ConfiguratieBewerken(QDialog):
 
         self.setLayout(self.main_layout)
 
+    """
     def load_config(self):
         try:
             with open("config.yaml", "r", encoding='utf-8') as f:
@@ -150,10 +156,55 @@ class ConfiguratieBewerken(QDialog):
         except FileNotFoundError:
             config = {}
         return config
+    """
+
+    def load_config(self):
+        """
+        try:
+            with open("config.yaml", "r", encoding='utf-8') as f:
+                config = yaml.safe_load(f)
+        except FileNotFoundError:
+            config = {}
+        """
+        config = {}
+        database = self.settings.value("database", "/home/kees/Data/memo.db", type=str)
+        darkmode = self.settings.value("darkmode", "light", type=str)
+        opslaglocatie = self.settings.value("opslaglocatie", "/home/kees/Data", type=str)
+        opslaglocatie_keuze_teksten = self.settings.value("opslaglocatie_keuze_teksten", "/home/kees/Data/keuze_teksten.yaml", type=str)
+        language = self.settings.value("language", "nl", type=str)
+        font_path = self.settings.value("font_path", "/home/kees/Data/FreeSerif.ttf", type=str)
+        voorgrondkleur = self.settings.value("voorgrondkleur", "#111111", type=str)
+        achtergrondkleur = self.settings.value("achtergrondkleur", "#FFFFFF", type=str)
+        favoriete_font = self.settings.value("favoriete_font", ["Arial", 12], type=list)
+
+        config["database"] = database
+        config["darkmode"] = darkmode
+        config["opslaglocatie"] = opslaglocatie
+        config["opslaglocatie_keuze_teksten"] = opslaglocatie_keuze_teksten
+        config["language"] = language
+        config["font_path"] = font_path
+        config["voorgrondkleur"] = voorgrondkleur
+        config["achtergrondkleur"] = achtergrondkleur
+        config["favoriete_font"] = favoriete_font
+        #print("Loaded config:", config)
+        return config
+
     
     def save_config(self, config):
+        """
         with open("config.yaml", "w", encoding='utf-8') as f:
             yaml.safe_dump(config, f, sort_keys=False)
+        """
+        self.settings.setValue("database", config.get("database", "/home/kees/Data/memo.db"))
+        self.settings.setValue("darkmode", config.get("darkmode", "light"))
+        self.settings.setValue("opslaglocatie", config.get("opslaglocatie", "/home/kees/Data"))
+        self.settings.setValue("opslaglocatie_keuze_teksten", config.get("opslaglocatie_keuze_teksten", "/home/kees/Data/keuze_teksten.yaml"))
+        self.settings.setValue("language", config.get("language", "nl"))
+        self.settings.setValue("font_path", config.get("font_path", "/home/kees/Data/FreeSerif.ttf"))
+        self.settings.setValue("voorgrondkleur", config.get("voorgrondkleur", "#111111"))
+        self.settings.setValue("achtergrondkleur", config.get("achtergrondkleur", "#FFFFFF"))
+        self.settings.setValue("favoriete_font", config.get("favoriete_font", ["Arial", 12]))
+        
 
     """
     def test(self):

@@ -1,5 +1,5 @@
 database: /home/kees/Data/memo.db
-darkmode: light
+darkmode: dark
 opslaglocatie: /home/kees/Data
 opslaglocatie_keuze_teksten: /home/kees/Data/keuze_teksten.yaml
 favoriete_font:
