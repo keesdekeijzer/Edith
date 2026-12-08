@@ -8,7 +8,9 @@ import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
 from css_bewerken import CssBewerken
+from highlighter_html import HtmlHighlighter
 from highlighter_markdown import MarkdownHighlighter
+from highlighter_python import PythonHighlighter
 from keuze_teksten_inhoud import keuze_teksten_inhoud, keuze_teksten_naam
 # Import the styles from styles.py  
 from memo import Memo
@@ -1183,6 +1185,20 @@ class Markdown_Editor_Menu(QMainWindow):
             lambda html: self.write_html(bestandsnaam, html)        
             )
 
+    def load_highlighter(self):
+        path = ""
+        i = self.current_path.rfind(".")  # index van de laatste punt       
+        if i != -1:
+            path = self.current_path[i:]
+
+        if path == ".py":
+            self.editor.set_highlighter(PythonHighlighter)
+        elif path == ".md":
+            self.editor.set_highlighter(MarkdownHighlighter)
+        elif path == ".html" or path == ".htm":
+            self.editor.set_highlighter(HtmlHighlighter)
+        else:
+            self.editor.set_highlighter(MarkdownHighlighter)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

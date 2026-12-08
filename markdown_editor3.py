@@ -228,20 +228,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
         self.update_preview()
     """
 
-    def load_highlighter(self):
-        path = ""
-        i = self.current_path.rfind(".")  # index van de laatste punt       
-        if i != -1:
-            path = self.current_path[i:]
 
-        if path == ".py":
-            self.editor.set_highlighter(PythonHighlighter)
-        elif path == ".md":
-            self.editor.set_highlighter(MarkdownHighlighter)
-        elif path == ".html" or path == ".htm":
-            self.editor.set_highlighter(HtmlHighlighter)
-        else:
-            self.editor.set_highlighter(MarkdownHighlighter)
 
 
     def zoeken(self):
