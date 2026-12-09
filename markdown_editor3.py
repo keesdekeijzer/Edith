@@ -265,19 +265,12 @@ class Markdown_Editor(Markdown_Editor_Menu):
         self.frontmatter_venster.show()
         if self.frontmatter_venster.exec() == QDialog.DialogCode.Accepted:
             waarde = self.frontmatter_venster.resultaat
-            #print("Ontvangen waarde:", waarde)
             self.update_frontmatter(waarde)
         else:
             print("Venster geannuleerd")
 
 
-    def frontmatter(self):
-        fm = FRONTMATTER_TEXT
-        self.editor.insertPlainText(fm)
 
-    def frontmatter_epub(self):
-        fm = FRONTMATTER_TEXT_EPUB
-        self.editor.insertPlainText(fm)
 
 
 

@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QApplication, QCheckBox, QFileDialog, QFrame, QHBoxL
 import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
+from config import FRONTMATTER_TEXT, FRONTMATTER_TEXT, FRONTMATTER_TEXT_EPUB
 from css_bewerken import CssBewerken
 from highlighter_html import HtmlHighlighter
 from highlighter_markdown import MarkdownHighlighter
@@ -1199,6 +1200,18 @@ class Markdown_Editor_Menu(QMainWindow):
             self.editor.set_highlighter(HtmlHighlighter)
         else:
             self.editor.set_highlighter(MarkdownHighlighter)
+
+    def frontmatter(self):
+        # invoegen van standaard frontmatter bovenaan het document
+        fm = FRONTMATTER_TEXT
+        # wordt nu ingevoegd op de huidige cursorpositie, maar kan ook bovenaan het document worden ingevoegd
+        self.editor.insertPlainText(fm)
+
+    def frontmatter_epub(self):
+        # invoegen van standaard frontmatter voor EPUB bovenaan het document
+        fm = FRONTMATTER_TEXT_EPUB
+        # wordt nu ingevoegd op de huidige cursorpositie, maar kan ook bovenaan het document worden ingevoegd
+        self.editor.insertPlainText(fm)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
