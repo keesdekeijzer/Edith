@@ -1204,14 +1204,19 @@ class Markdown_Editor_Menu(QMainWindow):
     def frontmatter(self):
         # invoegen van standaard frontmatter bovenaan het document
         fm = FRONTMATTER_TEXT
-        # wordt nu ingevoegd op de huidige cursorpositie, maar kan ook bovenaan het document worden ingevoegd
-        self.editor.insertPlainText(fm)
+        cursor = self.editor.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.Start)
+        cursor.insertText(fm)
+        self.editor.setTextCursor(cursor)
+
 
     def frontmatter_epub(self):
         # invoegen van standaard frontmatter voor EPUB bovenaan het document
         fm = FRONTMATTER_TEXT_EPUB
-        # wordt nu ingevoegd op de huidige cursorpositie, maar kan ook bovenaan het document worden ingevoegd
-        self.editor.insertPlainText(fm)
+        cursor = self.editor.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.Start)
+        cursor.insertText(fm)
+        self.editor.setTextCursor(cursor)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
