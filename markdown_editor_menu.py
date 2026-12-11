@@ -3,12 +3,13 @@ import re
 import sys
 
 from PyQt6 import QtWidgets
-from PyQt6.QtWidgets import QApplication, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
 import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
 from config import FRONTMATTER_TEXT, FRONTMATTER_TEXT, FRONTMATTER_TEXT_EPUB
 from css_bewerken import CssBewerken
+from frontmatter_window import FrontmatterWindow
 from highlighter_html import HtmlHighlighter
 from highlighter_markdown import MarkdownHighlighter
 from highlighter_python import PythonHighlighter
@@ -1217,6 +1218,17 @@ class Markdown_Editor_Menu(QMainWindow):
         cursor.movePosition(QTextCursor.MoveOperation.Start)
         cursor.insertText(fm)
         self.editor.setTextCursor(cursor)
+
+    def frontmatter_popup(self):
+        fm = self.get_frontmatter()
+        # moet window zijn met velden voor title, author, date, tags, description
+        self.frontmatter_venster = FrontmatterWindow(fm)
+        self.frontmatter_venster.show()
+        if self.frontmatter_venster.exec() == QDialog.DialogCode.Accepted:
+            waarde = self.frontmatter_venster.resultaat
+            self.update_frontmatter(waarde)
+        else:
+            print("Venster geannuleerd")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

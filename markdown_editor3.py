@@ -26,7 +26,7 @@ from PyQt6.QtCore import QRegularExpression, QUrl, Qt
 from PyQt6.QtGui import QColor, QFont, QImage, QGuiApplication, QAction, QIntValidator, QTextCharFormat, QTextCursor, QWindow
 from PyQt6.QtCore import QStandardPaths
 import os, glob
-from frontmatter_panel import FrontmatterPanel
+#from frontmatter_panel import FrontmatterPanel
 import pdfplumber
 import pytesseract
 from PIL import Image, ImageDraw, ImageFont
@@ -254,23 +254,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
     def edith_help(self):
         self.help_venster = HelpWindow()
         self.help_venster.show()
-
-
-
-
-    def frontmatter_popup(self):
-        fm = self.get_frontmatter()
-        # moet window zijn met velden voor title, author, date, tags, description
-        self.frontmatter_venster = FrontmatterWindow(fm)
-        self.frontmatter_venster.show()
-        if self.frontmatter_venster.exec() == QDialog.DialogCode.Accepted:
-            waarde = self.frontmatter_venster.resultaat
-            self.update_frontmatter(waarde)
-        else:
-            print("Venster geannuleerd")
-
-
-
 
 
 
