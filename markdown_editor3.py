@@ -670,43 +670,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
 
         QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["EPUB-boek opgeslagen!"])
 
-    def split_into_chapters(self, md_text):
-        regels = md_text.split("\n")
-        parts = []
-        hoofdstuk_inhoud = ""
-        for regel in regels:
-            if regel.startswith("# "):
-                parts.append(hoofdstuk_inhoud)
-                #if hoofdstuk_inhoud:
-                    #parts.append(hoofdstuk_inhoud)
-                hoofstuktitel = regel[2:].strip()
-                parts.append(hoofstuktitel)
-                hoofdstuk_inhoud = ""
-            else:
-                #hoofdstuk_inhoud += regel + "\n"
-                hoofdstuk_inhoud += regel
-                if hoofdstuk_inhoud.strip():
-                    hoofdstuk_inhoud += "\n"
-        #parts.append(hoofstuktitel)
-        if hoofdstuk_inhoud.strip():
-            parts.append(hoofdstuk_inhoud)
-        
-
-        chapters = []
-
-        for i in range(1, len(parts), 2):
-            title = parts[i].strip()
-            content = parts[i+1].strip() if i+1 < len(parts) else ""
-            # voorkomen dat lege hoofdstukken worden toegevoegd
-            #if title or content:
-                #if not title:
-                    #title = self.meldingen["Hoofdstuk"] + f" {len(chapters)+1}"
-                #if not content:
-                    #content = self.meldingen["Geen inhoud"]
-            chapters.append((title, content))
-
-        return chapters
-    
     def chapters_to_html(self, chapters):
         html_chapters = []
         for title, md in chapters:

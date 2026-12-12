@@ -1230,6 +1230,31 @@ class Markdown_Editor_Menu(QMainWindow):
         else:
             print("Venster geannuleerd")
 
+
+    def split_into_chapters(self, md_text):
+        regels = md_text.split("\n")
+        parts = []
+        hoofdstuk_inhoud = ""
+        for regel in regels:
+            if regel.startswith("# "):
+                parts.append(hoofdstuk_inhoud)
+                hoofstuktitel = regel[2:].strip()
+                parts.append(hoofstuktitel)
+                hoofdstuk_inhoud = ""
+            else:
+                hoofdstuk_inhoud += regel
+                if hoofdstuk_inhoud.strip():
+                    hoofdstuk_inhoud += "\n"
+        if hoofdstuk_inhoud.strip():
+            parts.append(hoofdstuk_inhoud)
+        chapters = []
+        for i in range(1, len(parts), 2):
+            title = parts[i].strip()
+            content = parts[i+1].strip() if i+1 < len(parts) else ""
+            chapters.append((title, content))
+        return chapters
+    
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
