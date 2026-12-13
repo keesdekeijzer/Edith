@@ -707,21 +707,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
               for idx, item in enumerate(epub_chapters, start=0)
               )
 
-    def vind_cover_image(self, md_text):
-        # Zoek naar een afbeelding in de frontmatter
-        meta = self.extract_metadata(md_text)
-        cover_file = meta.get("cover_file", "")
-        if cover_file and os.path.isfile(cover_file):
-            return cover_file
-
-        # Als er geen cover_file is, zoek dan naar de eerste afbeelding in de markdown
-        img_match = re.search(r"!\[.*?\]\((.*?)\)", md_text)
-        if img_match:
-            img_path = img_match.group(1)
-            if os.path.isfile(img_path):
-                return img_path
-
-        return None  # Geen cover gevonden
     
     def export_markdown_to_epub(self, md_text, output_path):
         meta = self.extract_metadata(md_text)
