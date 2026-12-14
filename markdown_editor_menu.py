@@ -5,6 +5,8 @@ import sys
 
 from PyQt6 import QtWidgets
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
+from bs4 import BeautifulSoup
+from markdown import markdown
 import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
@@ -1271,6 +1273,43 @@ class Markdown_Editor_Menu(QMainWindow):
                 return img_path
 
         return None  # Geen cover gevonden
+
+
+    def markdown_to_plain_text(self, md_text, strip_frontmatter=True):
+
+        if strip_frontmatter:
+            md_text = re.sub(r"^---\n.*?\n---\n", "", md_text, flags=re.DOTALL)
+        html = markdown(md_text)
+        soup = BeautifulSoup(html, "html.parser")
+        text = soup.get_text("\n")
+
+        # Opschonen van meerdere nieuwe regels
+        lines = [line.strip() for line in text.splitlines()]
+
+        return "\n".join(lines).strip()
+    
+    def export_txt(self):
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            self.meldingen["Exporteer als Tekstbestand"],
+            self.mijn_configuratie["opslaglocatie"],
+            self.meldingen["Tekstbestanden (*.txt)"]
+        )
+
+        if not path:
+            return
+        
+        md_text = self.editor.toPlainText()
+        plain_text = self.markdown_to_plain_text(md_text)
+
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(plain_text)
+        except Exception as e:
+            QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij exporteren']}: {e}")
+        else:
+            QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand!"])
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
