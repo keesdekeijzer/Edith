@@ -1482,32 +1482,6 @@ identifier: {identifier}
         else:
             self.blauwe_modus()
 
-    def woorden_vervangen(self):
-        # dit is hoofdlettergevoelig
-        leestekens = "!?;:,.'\""  #  als een woord meer dan 1 leesteken bevat, dan gaat deze niet mee
-        from woordvervangingen import VERVANGINGEN
-        genormaliseerde_tekst = ""
-        regellijst = self.editor.toPlainText().split('\n')
-        aantal_vervangen = 0
-        for n, r in enumerate(regellijst):
-            woorden = r.split()
-            for i, woord in enumerate(woorden):
-                if woord in VERVANGINGEN:
-                    woorden[i] = VERVANGINGEN[woord]
-                    aantal_vervangen += 1
-                elif woord[-1] in leestekens:
-                    if woord[:-1] in VERVANGINGEN:
-                        woorden[i] = VERVANGINGEN[woord[:-1]] + woord[-1]
-                        aantal_vervangen += 1
-            genormaliseerde_regel = ' '.join(woorden)
-            if n == len(regellijst) -1:
-                genormaliseerde_tekst += genormaliseerde_regel
-                # bij de laatste regel hoeft er geen \n te worden toegevoegd
-            else:
-                genormaliseerde_tekst += genormaliseerde_regel + "\n" 
-        self.editor.setPlainText(genormaliseerde_tekst)
-        #print("woorden vervangen klaar", aantal_vervangen, "woorden vervangen")  # NL
-
 
 
     # Versleuteling en ontsleuteling van tekst met AES-GCM
