@@ -1725,34 +1725,6 @@ identifier: {identifier}
             self.find_input.setCompleter(self.completer_vervang)
 
 
-
-            
-
-    def goto_regel(self):
-        # haal de inhoud op van self.goto_input
-        regel_text = self.goto_input.text()
-        if not regel_text.isdigit():
-            QMessageBox.warning(self, self.meldingen["Waarschuwing"], self.meldingen["Ongeldig regelnummer."])
-            return
-        regel = int(regel_text)
-        cursor = self.editor.textCursor()
-        block = self.editor.document().findBlockByNumber(regel - 1)
-        if block.isValid():
-            cursor.setPosition(block.position())
-            self.editor.setTextCursor(cursor)
-            self.editor.setFocus()
-        else:
-            QMessageBox.warning(self, self.meldingen["Waarschuwing"], self.meldingen["Ongeldig regelnummer."])
-        
-    def langste_regel(self):
-        md_text = self.editor.toPlainText()
-        lines = md_text.splitlines()
-        if lines:
-            longest_line = max(lines, key=len)
-            lr = lines.index(longest_line) + 1
-            QMessageBox.information(self, self.meldingen["Langste regel"], 
-                                    self.meldingen["De langste regel is:"] + " " +str(lr) + "\n" + longest_line[:100] + "..." if len(longest_line) > 100 else longest_line)
-
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor()
