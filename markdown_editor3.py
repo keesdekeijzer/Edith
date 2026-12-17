@@ -1711,19 +1711,6 @@ identifier: {identifier}
 
 
 
-    def suggestie_toevoegen(self, suggestie):
-        # suggestie toevoegen aan het begin van de lijst van suggesties
-        if suggestie not in self.zoek_suggesties:
-            self.zoek_suggesties.insert(0, suggestie)
-            # laatste item verwijderen uit de lijst van suggesties als
-            #  er meer dan 49 suggesties zijn
-            if len(self.zoek_suggesties) > 49:
-                self.zoek_suggesties.pop()
-            self.completer_zoek = QtWidgets.QCompleter(self.zoek_suggesties)
-            self.find_input.setCompleter(self.completer_zoek)
-            self.completer_vervang = QtWidgets.QCompleter(self.zoek_suggesties)
-            self.find_input.setCompleter(self.completer_vervang)
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
