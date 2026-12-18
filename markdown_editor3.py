@@ -1700,16 +1700,6 @@ identifier: {identifier}
 
 
 
-    def write_html(self, bestandsnaam, html):
-        try:
-            with open(bestandsnaam, "w", encoding="utf-8") as f:
-                f.write(html)
-        except Exception as e:
-            QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij opslaan']}: {e}")
-        else:
-            QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["HTML-bestand opgeslagen!"])
-
-
 
 
 if __name__ == "__main__":
