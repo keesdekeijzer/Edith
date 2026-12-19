@@ -4,7 +4,7 @@ import re
 import sys
 
 from PyQt6 import QtWidgets
-from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
 from bs4 import BeautifulSoup
 from markdown import markdown
 import yaml
@@ -34,6 +34,9 @@ from spellcheck import SpellChecker
 from PyQt6.QtCore import QRegularExpression, QUrl, Qt
 
 from PyQt6.QtCore import QSettings, QStandardPaths
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 class Markdown_Editor_Menu(QMainWindow):
     def __init__(self):
@@ -1387,6 +1390,151 @@ class Markdown_Editor_Menu(QMainWindow):
         else:
             QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["HTML-bestand opgeslagen!"])
 
+
+
+    # Versleuteling en ontsleuteling van tekst met AES-GCM
+    def derive_key_from_password(self, password: str, salt: bytes) -> bytes:
+        kdf = Scrypt(salt=salt, length=32, n=2**15, r=8, p=1)
+        return kdf.derive(password.encode("utf-8"))
+
+    def encrypt_file(self, input_path: str, output_path: str, password: str) -> None:
+        nonce = os.urandom(12)
+        salt = os.urandom(16)
+
+        key = self.derive_key_from_password(password, salt)
+        aesgcm = AESGCM(key)
+
+        with open(input_path, "rb") as f:
+            plaintext = f.read()
+
+        ciphertext = aesgcm.encrypt(nonce, plaintext, associated_data=None)
+
+        magic = b"PW01"
+        with open(output_path, "wb") as f:
+            f.write(magic)
+            f.write(salt)
+            f.write(nonce)
+            f.write(ciphertext)
+
+        """
+        # Verwacht: FILE_PASSWORD=...
+        password = os.environ.get("FILE_PASSWORD")
+        if not password:
+            raise SystemExit("Ontbrekende omgevingsvariabele: FILE_PASSWORD")
+
+
+
+        encrypt_file(sys.argv[1], sys.argv[2], password)
+        print("Versleuteld:", sys.argv[2])
+        """
+
+    def decrypt_file(self, input_path: str, output_path: str, password: str) -> None:
+        with open(input_path, "rb") as f:
+            data = f.read()
+
+        magic = data[:4]
+        if magic != b"PW01":
+            raise ValueError("Niet-herkend bestand (magic header klopt niet).")
+
+        salt = data[4:20]
+        nonce = data[20:32]
+        ciphertext = data[32:]
+
+        key = self.derive_key_from_password(password, salt)
+        aesgcm = AESGCM(key)
+
+        plaintext = aesgcm.decrypt(nonce, ciphertext, associated_data=None)
+
+        with open(output_path, "wb") as f:
+            f.write(plaintext)
+
+    """
+    password = os.environ.get("FILE_PASSWORD")
+    if not password:
+        raise SystemExit("Ontbrekende omgevingsvariabele: FILE_PASSWORD")
+
+    import sys
+    if len(sys.argv) != 3:
+        print('Gebruik: python decrypt_file.py <input> <output>')
+        raise SystemExit(1)
+
+    decrypt_file(sys.argv[1], sys.argv[2], password)
+    print("Ontsleuteld:", sys.argv[2])
+    """
+
+    def versleutelen(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            self.meldingen["Versleutel Bestand"],
+            self.mijn_configuratie["opslaglocatie"],
+            self.meldingen["Alle bestanden (*)"]
+        )
+
+        if not path:
+            return
+
+        output_path, _ = QFileDialog.getSaveFileName(
+            self,
+            self.meldingen["Opslaan als"],
+            self.mijn_configuratie["opslaglocatie"]  + os.path.basename(path) + ".enc",
+            self.meldingen["Versleutelde bestanden (*.enc)"]
+        )
+
+        if not output_path:
+            return
+
+        if not output_path.endswith(".enc"):
+            output_path += ".enc"
+
+        password, ok = QInputDialog.getText(
+            self,
+            self.meldingen["Wachtwoord invoeren"],
+            self.meldingen["Voer een wachtwoord in voor versleuteling:"],
+            QLineEdit.EchoMode.Password
+        )
+
+        if ok and password:
+            try:
+                self.encrypt_file(path, output_path, password)
+                QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand succesvol versleuteld!"])
+            except Exception as e:
+                QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij versleuteling']}: {e}")
+
+
+    def ontsleutelen(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            self.meldingen["Ontsleutel Bestand"],
+            self.mijn_configuratie["opslaglocatie"],
+            self.meldingen["Versleutelde bestanden (*.enc)"]
+        )
+
+        if not path:
+            return
+
+        output_path, _ = QFileDialog.getSaveFileName(
+            self,
+            self.meldingen["Opslaan als"],
+            self.mijn_configuratie["opslaglocatie"] + "/ontsleuteld_" + os.path.basename(path).replace(".enc", ""),
+            self.meldingen["Alle bestanden (*)"]
+        )
+
+        if not output_path:
+            return
+
+        password, ok = QInputDialog.getText(
+            self,
+            self.meldingen["Wachtwoord invoeren"],
+            self.meldingen["Voer het wachtwoord in voor ontsleuteling:"],
+            QLineEdit.EchoMode.Password
+        )
+
+        if ok and password:
+            try:
+                self.decrypt_file(path, output_path, password)
+                QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand succesvol ontsleuteld!"])
+            except Exception as e:
+                QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij ontsleuteling']}: {e}")
 
 
 if __name__ == "__main__":
