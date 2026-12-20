@@ -1457,15 +1457,6 @@ identifier: {identifier}
             self.editor.setTextCursor(cursor)
             self.editor.setFocus()
 
-    def get_word_from_line_column(self, line, column, length):
-        cursor = self.editor.textCursor()
-        block = self.editor.document().findBlockByNumber(line - 1)
-        if block.isValid():
-            pos = block.position() + column - 1
-            cursor.setPosition(pos)
-            cursor.setPosition(pos + length, QTextCursor.MoveMode.KeepAnchor)
-            return cursor.selectedText()
-        return ""
 
     def configuratie_bewerken(self):
         self.config_venster = ConfiguratieBewerken(self.taal)

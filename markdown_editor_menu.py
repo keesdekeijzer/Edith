@@ -1537,6 +1537,16 @@ class Markdown_Editor_Menu(QMainWindow):
                 QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij ontsleuteling']}: {e}")
 
 
+    def get_word_from_line_column(self, line, column, length):
+        cursor = self.editor.textCursor()
+        block = self.editor.document().findBlockByNumber(line - 1)
+        if block.isValid():
+            pos = block.position() + column - 1
+            cursor.setPosition(pos)
+            cursor.setPosition(pos + length, QTextCursor.MoveMode.KeepAnchor)
+            return cursor.selectedText()
+        return ""
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
