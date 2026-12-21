@@ -1547,6 +1547,17 @@ class Markdown_Editor_Menu(QMainWindow):
             return cursor.selectedText()
         return ""
 
+
+    def go_to_line_column(self, line, column):
+        cursor = self.editor.textCursor()
+        block = self.editor.document().findBlockByNumber(line - 1)
+        if block.isValid():
+            pos = block.position() + column - 1
+            cursor.setPosition(pos)
+            self.editor.setTextCursor(cursor)
+            self.editor.setFocus()
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()

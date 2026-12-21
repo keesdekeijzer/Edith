@@ -892,7 +892,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
                 mapping[item.file_name] = output_path
         return mapping     
 
-
+    """
     def generate_epub_cover(self, meta, logo_path=None, output_path="cover.jpg"):
         # Afmetingen volgens EPUB-conventies
         width, height = 1600, 2560
@@ -954,6 +954,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
 
         img.save(output_path, "JPEG", quality=95)
         return output_path
+        """
     
     def fit_text(self, text, font_path, box_w, box_h, box_xy=(0,0), start_size=10, max_size=300):   
         x0, y0 = box_xy 
@@ -1447,15 +1448,6 @@ identifier: {identifier}
                 #QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
         QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
 
-
-    def go_to_line_column(self, line, column):
-        cursor = self.editor.textCursor()
-        block = self.editor.document().findBlockByNumber(line - 1)
-        if block.isValid():
-            pos = block.position() + column - 1
-            cursor.setPosition(pos)
-            self.editor.setTextCursor(cursor)
-            self.editor.setFocus()
 
 
     def configuratie_bewerken(self):
