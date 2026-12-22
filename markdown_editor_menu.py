@@ -1558,6 +1558,153 @@ class Markdown_Editor_Menu(QMainWindow):
             self.editor.setFocus()
 
 
+    # zoeken en vervangen
+
+    def find_next(self):
+        text = self.find_input.text()    
+        if not text:
+            return
+        self.suggestie_toevoegen(text)  # voeg toe aan suggesties
+        doc = self.editor.document()    
+        cursor = self.editor.textCursor()    
+        start_pos = cursor.selectionEnd() if cursor.hasSelection() else cursor.position()
+        it = doc.find(text, start_pos)      
+        if it.isNull():            
+            it = doc.find(text, 0)    # wrap around to start of document
+        else:        
+            # regex with case-insensitive option        
+            regex = QRegularExpression(text)    
+            if not self.case_cb.isChecked():    
+                regex.setPatternOptions(QRegularExpression.PatternOption.CaseInsensitiveOption)
+            else:
+                regex.setPatternOptions(QRegularExpression.PatternOption.NoPatternOption)
+            it = doc.find(regex, start_pos)        
+            if it.isNull():            
+                it = doc.find(regex, 0)  # wrap around to start of document
+        if not it.isNull():        
+            self.editor.setTextCursor(it)        
+            self.update_highlight()
+            self.editor.setFocus()
+        else:
+            QMessageBox.information(self, self.meldingen["Zoeken"], self.meldingen["Geen resultaten gevonden."])
+
+
+    def find_previous(self):
+        # backwards search: iterate matches and pick last before current position
+        text = self.find_input.text()
+        if not text:
+            return
+        self.suggestie_toevoegen(text)  # voeg toe aan suggesties
+        doc = self.editor.document()
+
+        cur = self.editor.textCursor()
+        pos = cur.selectionStart() if cur.hasSelection() else cur.position()
+
+        regex = QRegularExpression(text)
+        it = doc.find(regex, 0)
+        if not self.case_cb.isChecked():
+            regex.setPatternOptions(QRegularExpression.PatternOption.CaseInsensitiveOption)
+        else:
+            regex.setPatternOptions(QRegularExpression.PatternOption.NoPatternOption)
+
+        last = None
+        while not it.isNull() and it.selectionEnd() <= pos:
+            last = it
+            it = doc.find(regex, it.selectionEnd())
+        if last:
+            self.editor.setTextCursor(last)
+        else:
+            # wrap to last match in document
+            it = doc.find(regex, 0)
+            last = None
+            while not it.isNull():
+                last = it
+                it = doc.find(regex, it.selectionEnd())
+            if last:
+                self.editor.setTextCursor(last)
+        self.update_highlight()
+        self.editor.setFocus()
+
+    def replace_one(self):
+        cursor = self.editor.textCursor()
+        find_text = self.find_input.text()
+        if not find_text:
+            return
+        selected = cursor.selectedText()
+        if cursor.hasSelection() and ((self.case_cb.isChecked() and selected == find_text) or (not self.case_cb.isChecked() and selected.lower() == find_text.lower())):
+            cursor.insertText(self.replace_input.text())
+            self.editor.setTextCursor(cursor)
+        self.find_next()
+
+    def replace_all(self):
+        find_text = self.find_input.text()
+        if not find_text:
+            return
+        text = self.editor.toPlainText()
+        if self.case_cb.isChecked():
+            new_text = text.replace(find_text, self.replace_input.text())
+        else:
+            # case-insensitive replace preserving original case is complex; use simple lower-replace
+            import re
+            pattern = re.compile(re.escape(find_text), re.IGNORECASE)
+            new_text = pattern.sub(self.replace_input.text(), text)
+        self.editor.setPlainText(new_text)
+        self.update_highlight()
+
+    def update_highlight(self):
+        # Clear selections and add new extra selections for all matches.
+        build_find_text = ""
+        find_text = self.find_input.text()
+        for char in find_text:
+            if char in "$^|\\.*+?()[]{}":
+                # Escape special regex characters
+                new_find_text = "\\" + char
+            else:
+                new_find_text = char
+            build_find_text += new_find_text
+        find_text = build_find_text
+        extra_selections = []
+
+        if find_text:
+            doc = self.editor.document()
+            flags = 0
+            regex = QRegularExpression(find_text)
+            if not self.case_cb.isChecked():
+                regex.setPatternOptions(QRegularExpression.PatternOption.CaseInsensitiveOption)
+            else:
+                regex.setPatternOptions(QRegularExpression.PatternOption.NoPatternOption)
+            it = doc.find(regex, 0)
+
+            cursors = []
+            while not it.isNull():
+                cursors.append(it)
+                it = doc.find(regex, it.selectionEnd())
+
+            # Create ExtraSelection objects
+            for c in cursors:
+                sel = QTextCursor(c)
+                selection = QTextCursor(sel)
+                extra = self._make_extra(selection, self.highlight_format)
+                extra_selections.append(extra)
+
+            # If current cursor is on a match, make it highlighted differently 
+            cur = self.editor.textCursor()
+            for i, c in enumerate(cursors):
+                if c.selectionStart() <= cur.position() <= c.selectionEnd():
+                    # mark this one with match_format
+                    extra_selections[i] = self._make_extra(QTextCursor(c), self.match_format)
+                    break
+
+        self.editor.setExtraSelections(extra_selections)
+
+    def _make_extra(self, cursor: QTextCursor, fmt: QTextCharFormat):
+        from PyQt6.QtWidgets import QTextEdit
+        extra = QTextEdit.ExtraSelection()
+        extra.cursor = cursor
+        extra.format = fmt
+        return extra
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
