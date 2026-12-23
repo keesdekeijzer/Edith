@@ -1705,6 +1705,57 @@ class Markdown_Editor_Menu(QMainWindow):
         return extra
 
 
+    def export_epub_to_tts_texts(self):
+        # get author and title from frontmatter
+        self.afbeeldingen_verwijderen_no_popup()
+        md_text = self.editor.toPlainText()
+        fm_pattern = r"^---\n.*?\n---\n"
+        fm_match = re.search(fm_pattern, md_text, flags=re.DOTALL)
+        if fm_match:
+            fm_text = fm_match.group(0)
+            fm_lines = fm_text.strip().split("\n")
+            frontmatter = {}
+            for line in fm_lines[1:-1]:  # skip the first and last lines (---)
+                if ":" in line:
+                    key, value = line.split(":", 1)
+                    frontmatter[key.strip()] = value.strip()
+            title = frontmatter.get("title", self.meldingen["Mijn Markdown Boek"])
+            author = frontmatter.get("author", self.meldingen["Onbekende Auteur"])
+        else:
+            title = self.meldingen["Mijn Markdown Boek"]
+            author = self.meldingen["Onbekende Auteur"]
+
+        naam = f"{author} - {title}"
+
+        path1 = self.mijn_configuratie["opslaglocatie"] + "/" + naam + "/"
+        path2 = path1 + "/" + naam + "_TTS_teksten" + "/"
+        if not os.path.exists(path1):
+            os.makedirs(path1)
+        if not os.path.exists(path2):
+            os.makedirs(path2)
+
+        save_path = path1 + naam + ".md"
+        self.opslaan_als(save_path=save_path)
+
+        # epub
+        # leegmaken van de map "images" in de opslaglocatie, zodat oude afbeeldingen niet blijven staan
+        images_dir = os.path.join(path1, "epubfiles/images")
+        if os.path.exists(images_dir):
+            shutil.rmtree(images_dir)
+
+        epub_path = path1 + naam + " - 1" + ".epub"
+        self.export_markdown_to_epub(md_text, epub_path)
+
+        QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["EPUB-boek opgeslagen!"])  
+
+        # txt per hoofdstuk
+
+        self.export_txt_per_chapter(path=path2, naam=naam, tts=True)  # Export the current markdown to text files per chapter
+
+        QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["EPUB succesvol geëxporteerd naar TTS-teksten!"])
+
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
