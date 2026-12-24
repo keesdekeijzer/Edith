@@ -1312,22 +1312,6 @@ identifier: {identifier}
             self.blauwe_modus()
 
 
-    def update_frontmatter(self, waarde):
-        md_text = self.editor.toPlainText()
-        fm_pattern = r"^---\n.*?\n---\n"
-        fm_match = re.search(fm_pattern, md_text, flags=re.DOTALL)
-        new_fm_text = "---\n"
-        for key, value in waarde.items():
-            new_fm_text += f"{key}: {value}\n"
-        new_fm_text += "---\n"
-        if fm_match:
-            fm_text = fm_match.group(0)
-            new_md_text = re.sub(fm_pattern, new_fm_text + "\n", md_text, flags=re.DOTALL)
-            self.editor.setPlainText(new_md_text)
-            QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Frontmatter bijgewerkt!"])
-        else:
-            QMessageBox.warning(self, self.meldingen["Waarschuwing"], self.meldingen["Geen frontmatter gevonden om bij te werken."])
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
