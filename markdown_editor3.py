@@ -248,20 +248,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
 
 
 
-    def over(self):        
-        QMessageBox.information(self, self.meldingen["Over Edith"], self.meldingen["Markdown editor met preview."])
 
-    def edith_help(self):
-        self.help_venster = HelpWindow()
-        self.help_venster.show()
-
-
-
-    def dialog_critical(self, s):
-        dlg = QMessageBox(self)
-        dlg.setText(s)
-        dlg.setIcon(QMessageBox.Icon.Critical)
-        dlg.show()
 
     def pdf_to_text(self, path):
         text = []
@@ -892,69 +879,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
                 mapping[item.file_name] = output_path
         return mapping     
 
-    """
-    def generate_epub_cover(self, meta, logo_path=None, output_path="cover.jpg"):
-        # Afmetingen volgens EPUB-conventies
-        width, height = 1600, 2560
-        bg_color = (245, 245, 245)  # Lichtgrijze achtergrond
-
-        img = Image.new("RGB", (width, height), color=bg_color)
-        draw = ImageDraw.Draw(img)
-
-
-        title = meta.get("title", self.meldingen["Mijn Markdown Boek"])
-        author = meta.get("author", self.meldingen["Onbekende Auteur"])
-
-        # Fonts
-        #title_font = ImageFont.truetype("arial.ttf", 40)
-        #author_font = ImageFont.truetype("arial.ttf", 30)
-        #small_font = ImageFont.truetype("arial.ttf", 20)
-
-        # Metadata
-        title = meta.get("title", self.meldingen["Mijn Markdown Boek"])
-        author = meta.get("author", self.meldingen["Onbekende Auteur"])
-        project = meta.get("project", "")
-        version = meta.get("version", "")
-
-        # Titel
-        #w, h = draw.textsize(title, font=title_font)
-        #w, h = draw.textsize(title)
-        w = draw.textlength(title)
-        #draw.text(((width - w) / 2, 200), title, fill="black", font=title_font)
-        draw.text(((width - w) / 2, 200), title, fill="black")
-
-        # Auteur
-        #author_font = ImageFont.truetype("arial.ttf", 30)
-        #w, h = draw.textsize(author, font=author_font)
-        #draw.text(((width - w) / 2, 300), author, fill="gray", font=author_font)
-        #w, h = draw.textsize(author)
-        w = draw.textlength(author)
-        draw.text(((width - w) / 2, 300), author, fill="gray")
-
-        # Project + versie
-        footer = f"{project} {version}".strip()
-        if footer:
-            #w, h = draw.textsize(footer, font=small_font)
-            #draw.text(((width - w) / 2, height - 50), footer, fill="gray", font=small_font)
-            w = draw.textlength(footer)
-            draw.text(((width - w) / 2, height - 50), footer, fill="gray")
-
-        # Logo (optioneel)
-        if logo_path and os.path.exists(logo_path):
-            logo = Image.open(logo_path).convert("RGBA")
-            # Schaal logo naar 20% breedte van de cover
-            target_w = int(width * 0.2)
-            aspect = logo.height / logo.width
-            logo = logo.resize((target_w, int(target_w * aspect)), Image.LANCZOS)
-
-            # Plaats logo bovenaan
-            lx = (width - logo.width) // 2
-            ly = int(height * 0.10)
-            img.paste(logo, (lx, ly), logo)
-
-        img.save(output_path, "JPEG", quality=95)
-        return output_path
-        """
     
     def fit_text(self, text, font_path, box_w, box_h, box_xy=(0,0), start_size=10, max_size=300):   
         x0, y0 = box_xy 

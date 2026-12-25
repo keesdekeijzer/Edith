@@ -14,6 +14,7 @@ from code_editor import CodeEditor
 from config import FRONTMATTER_TEXT, FRONTMATTER_TEXT, FRONTMATTER_TEXT_EPUB
 from css_bewerken import CssBewerken
 from frontmatter_window import FrontmatterWindow
+from help_window import HelpWindow
 from highlighter_html import HtmlHighlighter
 from highlighter_markdown import MarkdownHighlighter
 from highlighter_python import PythonHighlighter
@@ -1772,6 +1773,18 @@ class Markdown_Editor_Menu(QMainWindow):
         else:
             QMessageBox.warning(self, self.meldingen["Waarschuwing"], self.meldingen["Geen frontmatter gevonden om bij te werken."])
 
+    def over(self):        
+        QMessageBox.information(self, self.meldingen["Over Edith"], self.meldingen["Markdown editor met preview."])
+
+    def edith_help(self):
+        self.help_venster = HelpWindow()
+        self.help_venster.show()
+
+    def dialog_critical(self, s):
+        dlg = QMessageBox(self)
+        dlg.setText(s)
+        dlg.setIcon(QMessageBox.Icon.Critical)
+        dlg.show()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
