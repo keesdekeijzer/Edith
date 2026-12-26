@@ -147,15 +147,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
         self.outline_panel.update_outline(self.parse_headings())
         
 
-    
-    def jump_to_heading(self, item):
-        line = item.data(32)  # Retrieve line number from user data
-        cursor = self.editor.textCursor()
-        cursor.movePosition(cursor.MoveOperation.Start)
-        cursor.movePosition(cursor.MoveOperation.NextBlock, n=line)
-        self.editor.setTextCursor(cursor)
-        self.editor.setFocus()
-
     def insertFromMimeData(self, source):
         # Controleer of de geplakte data een afbeelding bevat
         if source.hasImage():
@@ -206,29 +197,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
             return path_or_uri    
         return Path(path_or_uri).resolve().as_uri()
     
-    """
-    def update_frontmatter_from_panel(self, new_data):
-        text = self.editor.toPlainText()
-
-        # Vervang bestaande frontmatter
-        import yaml
-        new_yaml = yaml.safe_dump(new_data, sort_keys=False).strip()
-
-        new_frontmatter = f"---\n{new_yaml}\n---"
-        
-        # Vervang in document
-        import re
-        updated = re.sub(r"^---\n(.*?)\n---", new_frontmatter, text, flags=re.DOTALL)
-        
-        self.editor.blockSignals(True)
-        self.editor.setPlainText(updated)
-        self.editor.blockSignals(False)
-
-        # Preview opnieuw renderen
-        self.update_preview()
-    """
-
-
 
 
     def zoeken(self):

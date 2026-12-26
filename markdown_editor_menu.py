@@ -1785,6 +1785,14 @@ class Markdown_Editor_Menu(QMainWindow):
         dlg.setText(s)
         dlg.setIcon(QMessageBox.Icon.Critical)
         dlg.show()
+    
+    def jump_to_heading(self, item):
+        line = item.data(32)  # Retrieve line number from user data
+        cursor = self.editor.textCursor()
+        cursor.movePosition(cursor.MoveOperation.Start)
+        cursor.movePosition(cursor.MoveOperation.NextBlock, n=line)
+        self.editor.setTextCursor(cursor)
+        self.editor.setFocus()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
