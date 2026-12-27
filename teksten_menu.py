@@ -396,3 +396,7 @@ menu_teksten_de["Langste regel"] = "Längste Zeile"
 menu_teksten_nl["Hoofdstukken maken (streepjes)"] = "Hoofdstukken maken (streepjes)"
 menu_teksten_en["Hoofdstukken maken (streepjes)"] = "Create chapters (dashes)"
 menu_teksten_de["Hoofdstukken maken (streepjes)"] = "Kapitel erstellen (Striche)"
+
+menu_teksten_nl["Keuzeteksten bewerken"] = "Keuzeteksten bewerken"
+menu_teksten_en["Keuzeteksten bewerken"] = "Edit choice texts"
+menu_teksten_de["Keuzeteksten bewerken"] = "Auswahltexte bearbeiten"

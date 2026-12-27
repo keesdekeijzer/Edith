@@ -27,6 +27,7 @@ from outline_panel import OutlinePanel
 import styles
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 
+from tabvenster_keuzeteksten import TabVenster
 from teksten_menu import menu_teksten_nl, menu_teksten_en, menu_teksten_de
 from teksten_meldingen import meldingen_nl, meldingen_en, meldingen_de
 from keuze_teksten import keuze_teksten_nl, keuze_teksten_en, keuze_teksten_de
@@ -90,13 +91,13 @@ class Markdown_Editor_Menu(QMainWindow):
 
         for i in range(10):            
             if f"keuze_{i + 1}" in self.config_keuze_teksten:
-                ki = self.config_keuze_teksten[f"keuze_{i + 1}"]
-                kz = ki[:20] + "..." if len(ki) > 20 else ki
+                ki = self.config_keuze_teksten[f"keuze_{i + 1}"]  # inhoud van de keuze tekst
+                kz = ki[:20] + "..." if len(ki) > 20 else ki  # naam van de keuze tekst (eerste 20 tekens)
             else: 
-                ki = self.keuze_teksten_inhoud.get(f"Keuze {i + 1}", f"Keuze {i + 1}") 
-                kz = self.keuze_teksten_naam.get(f"Keuze {i + 1}", f"Keuze {i + 1}") 
-            self.keuze_teksten_naam[f"Keuze {i + 1}"] = kz
-            self.keuze_teksten_inhoud[f"Keuze {i + 1}"] = ki
+                ki = self.keuze_teksten_inhoud.get(f"Keuze {i + 1}", f"Keuze {i + 1}")   # inhoud van de keuze tekst
+                kz = self.keuze_teksten_naam.get(f"Keuze {i + 1}", f"Keuze {i + 1}")   # naam van de keuze tekst (eerste 20 tekens)
+            self.keuze_teksten_naam[f"Keuze {i + 1}"] = kz  # naam van de keuze tekst (eerste 20 tekens)
+            self.keuze_teksten_inhoud[f"Keuze {i + 1}"] = ki  # inhoud van de keuze tekst
 
         # Toolbar aanmaken        
         self.toolbar = QToolBar("Mijn toolbar", self)        
@@ -284,6 +285,8 @@ class Markdown_Editor_Menu(QMainWindow):
 
         self.maak_menu_punt("configuratie_bewerken_actie", self.menu_teksten["Configuratie bewerken"], "", self.configuratie_bewerken)
 
+        self.maak_menu_punt("keuzeteksten_bewerken_actie", self.menu_teksten["Keuzeteksten bewerken"], "", self.keuzeteksten_bewerken)
+
         self.maak_menu_punt("over_actie", self.menu_teksten["Over Edith"], "", self.over)
 
         self.maak_menu_punt("help_actie", self.menu_teksten["Help"], "F1", self.edith_help)
@@ -403,6 +406,7 @@ class Markdown_Editor_Menu(QMainWindow):
         extra_menu.addAction(self.actie["memolijst_actie"])
         extra_menu.addSeparator()
         extra_menu.addAction(self.actie["configuratie_bewerken_actie"])
+        extra_menu.addAction(self.actie["keuzeteksten_bewerken_actie"])
         extra_menu.addSeparator()
         extra_menu.addAction(self.actie["versleutel_actie"])
         extra_menu.addAction(self.actie["ontsleutel_actie"])
@@ -1793,6 +1797,11 @@ class Markdown_Editor_Menu(QMainWindow):
         cursor.movePosition(cursor.MoveOperation.NextBlock, n=line)
         self.editor.setTextCursor(cursor)
         self.editor.setFocus()
+
+    def keuzeteksten_bewerken(self):
+        self.config_venster = TabVenster()
+        self.config_venster.resize(1600, 600)
+        self.config_venster.show()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
