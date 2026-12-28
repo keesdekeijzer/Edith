@@ -13,8 +13,9 @@ class OutlinePanel(QListWidget):
 
         for level, text, line in self.headings:
             item = QListWidgetItem(text)
-            indent = (level - 1) * 20
+            # indent = (level - 1) * 20
+            indent = " " * (level - 1) * 2
             item.setData(32, line)  # Store line number in user data
-            item.setText(" " * (level - 1) * 2 + text)  # Indent based on heading level
+            item.setText(indent + text)  # Indent based on heading level
             self.addItem(item)
 

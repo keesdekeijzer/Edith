@@ -78,74 +78,8 @@ class Markdown_Editor(Markdown_Editor_Menu):
         LANG_MAP = my_constants.LANG_MAP
 
 
-    def hello(self):        
-        print("Hello!")
 
-
-
-    def _editor_scroll_ratio(self):
-        sb = self.editor.verticalScrollBar()
-        if sb.maximum() == 0:
-            return 0
-        return sb.value() / sb.maximum()
-    
-    def sync_scroll_to_preview(self):
-        ratio = self._editor_scroll_ratio()
-        
-        js = f"""
-        
-
-        (function() {{  const dbody = document.body;  
-                     if (!dbody) return;  
-                     const h = dbody.scrollHeight - window.innerHeight;  
-                     window.scrollTo(0, h * {ratio});}})();
-        """
-
-
-
-        self.preview.page().runJavaScript(js)
-
-    def update_preview(self):
-        text = self.editor.toPlainText()
-        html = render_markdown(text, color_mode=self.color_mode, stijl=self.preview_stijl)  # Pass the color mode and style to the renderer
-        ratio = self._editor_scroll_ratio()
-
-        # bepaal directory van het huidige bestand
-        base_path = getattr(self, "current_file_path", None)
-        if base_path:
-            base_url = QUrl((base_path))  # assets map in dezelfde directory)
-        else:
-            base_url = QUrl("file:///")  # fallback
-
-        self.preview.setHtml(html, baseUrl=base_url)
-
-        # Sroll herstellen zodra de pagina geladen is
-        def after_load(_):
-            """
-            Dit berekent de maximale verticale scrollafstand (in pixels) die de gebruiker kan scrollen op de pagina.
-
-            Uitleg kort:
-            - document.body.scrollHeight = totale hoogte van de inhoud van de pagina.
-            - window.innerHeight = hoogte van het zichtbare venster (viewport).
-            - h = document.body.scrollHeight - window.innerHeight = 
-            het verschil tussen inhoudshoogte en viewport‑hoogte → de maximale scrollTop-waarde (0 tot h). 
-            Als h ≤ 0 is, is er niks om te scrollen.
-            """
-            
-            js = f"""
-            (function() {{  
-                    const dbody = document.body;  
-                     if (!dbody) return;  
-                     const h = dbody.scrollHeight - window.innerHeight;  
-                     window.scrollTo(0, h * {ratio});}})();
-            """
-
-            self.preview.page().runJavaScript(js)
-
-        self.preview.page().loadFinished.connect(lambda _: after_load(None))
-
-        self.outline_panel.update_outline(self.parse_headings())
-        
+ 
 
     def insertFromMimeData(self, source):
         # Controleer of de geplakte data een afbeelding bevat
