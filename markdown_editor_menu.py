@@ -11,7 +11,7 @@ from markdown import markdown
 import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
 from code_editor import CodeEditor
-from config import FRONTMATTER_TEXT, FRONTMATTER_TEXT, FRONTMATTER_TEXT_EPUB
+from config import FRONTMATTER_TEXT, FRONTMATTER_TEXT_EPUB, font_sizes
 from css_bewerken import CssBewerken
 from frontmatter_window import FrontmatterWindow
 from help_window import HelpWindow
@@ -1863,6 +1863,65 @@ class Markdown_Editor_Menu(QMainWindow):
         if sb.maximum() == 0:
             return 0
         return sb.value() / sb.maximum()
+
+
+    def group_chars_into_lines(self, chars):
+        lines = {}
+        for ch in chars:
+            y = round(ch["top"], 1)
+            lines.setdefault(y, []).append(ch)
+
+        # sorteer op Y (boven naar beneden)
+        sorted_lines = []
+        for y in sorted(lines.keys()):
+            line = sorted(lines[y], key=lambda c: c["x0"])
+            sorted_lines.append(line)
+        return sorted_lines
+    
+    def detect_heading_level(self, font_size):
+        if font_size >= font_sizes["H1"]:
+            return 1
+        if font_size >= font_sizes["H2"]:
+            return 2
+        if font_size >= font_sizes["H3"]:
+            return 3
+        return None
+    
+    def style_text(self, text, fontname):
+        if "Bold" in fontname:
+            return f"**{text}**"
+        if "Italic" in fontname or "Oblique" in fontname:
+            return f"*{text}"
+        return text
+    
+    def convert_lines_to_md(self, lines):
+        md = []
+
+        for line in lines:
+            # combineer chars
+            text = "".join(ch["text"] for ch in line).strip()
+            if not text:
+                md.append("")
+                continue
+
+            # detecteer heading
+            avg_size = sum(ch["size"] for ch in line) / len(line)
+            level = self.detect_heading_level(avg_size)
+            if level:
+                md.append("#" * level + " " + text)
+                continue
+
+            # detecteer bullet list
+            if text.startswith(("•", "-", "◦", "‣")):
+                md.append("- " + text.lstrip("•-◦‣ "))
+                continue
+
+            # detecteer bold/italic per char
+            styled = "".join(self.style_text(ch["text"], ch["fontname"]) for ch in line)
+            md.append(styled)
+
+        return md
+    
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
