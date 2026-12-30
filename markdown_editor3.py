@@ -251,7 +251,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
     def ocr_page(self, page):
         # Render PDF-pagina als afbeelding
         img = page.to_image(resolution=300).original
-        pil_img = Image.fromarray(img)  # gaat fou als er geen array is
+        pil_img = Image.fromarray(img)  # gaat fout als er geen array is
         return pytesseract.image_to_string(pil_img)
     
     def pdf_to_text_with_ocr(self, path):
@@ -280,7 +280,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
             return "unknown"
         
     def ocr_page_with_lang(self, page):
-        # Render PDF-pagima als afbeelding
+        # Render PDF-pagina als afbeelding
         img = page.to_image(resolution=300).original
         pil_img = Image.fromarray(img)  # gaat fout als er geen array is
 
@@ -397,24 +397,6 @@ class Markdown_Editor(Markdown_Editor_Menu):
         """
         md_text = self.editor.toPlainText()
 
-        fm = re.match(r"---\n(.*?)\n---", md_text, re.DOTALL)
-        if not fm:
-            return {}
-
-        lines = fm.group(1).splitlines()
-        fm_data = {}  # dictionary voor keys en values van frontmatter
-        for line in lines:
-            if ':' in line:
-                key, value = line.split(':', 1)
-                fm_data[key.strip()] = value.strip()
-            else:
-                print(f"Geen dubbele punt gevonden in frontmatter-regel: '{line}'")
-        return fm_data or {}
-
-    def extract_metadata(self, md_text):
-        """
-        Verwacht YAML frontmatter bovenaan het document.
-        """
         fm = re.match(r"---\n(.*?)\n---", md_text, re.DOTALL)
         if not fm:
             return {}
@@ -1038,7 +1020,7 @@ identifier: {identifier}
         
         md_text = self.editor.toPlainText()
         chapter_texts = self.markdown_to_text_per_chapter(md_text)
-        print("Aantal hoofdstukken:", len(chapter_texts))
+        #print("Aantal hoofdstukken:", len(chapter_texts))
 
         naam_zonder_ext = Path(path).stem if not naam else naam
         pathmap = str(Path(path).parent) if not tts else path
@@ -1057,8 +1039,8 @@ identifier: {identifier}
                 QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij exporteren']}: {e}")
             #else:
                 #QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
-        QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
-
+        QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"]+f"\n\n{self.meldingen['Aantal hoofdstukken']}: {len(chapter_texts)}")
+        
 
 
     def configuratie_bewerken(self):

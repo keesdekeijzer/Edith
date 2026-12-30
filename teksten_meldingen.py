@@ -648,3 +648,7 @@ meldingen_de["Hoofdstukken Maken"] = "Kapitel erstellen"
 meldingen_nl["Dit voegt een markdown kop 1 toe aan regels waar alleen streepjes op staan."] = "Dit voegt een markdown kop 1 toe aan regels waar alleen streepjes op staan."
 meldingen_en["Dit voegt een markdown kop 1 toe aan regels waar alleen streepjes op staan."] = "This adds a markdown heading 1 to lines that contain only dashes."
 meldingen_de["Dit voegt een markdown kop 1 toe aan regels waar alleen streepjes op staan."] = "Dies fügt eine markdown Überschrift 1 zu Zeilen hinzu, die nur Striche enthalten."
+
+meldingen_nl["Aantal hoofdstukken"] = "Aantal hoofdstukken"
+meldingen_en["Aantal hoofdstukken"] = "Number of chapters"
+meldingen_de["Aantal hoofdstukken"] = "Anzahl der Kapitel"

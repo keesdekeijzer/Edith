@@ -1921,7 +1921,26 @@ class Markdown_Editor_Menu(QMainWindow):
             md.append(styled)
 
         return md
-    
+
+
+    def extract_metadata(self, md_text):
+        """
+        Verwacht YAML frontmatter bovenaan het document.
+        """
+        fm = re.match(r"---\n(.*?)\n---", md_text, re.DOTALL)
+        if not fm:
+            return {}
+
+        lines = fm.group(1).splitlines()
+        fm_data = {}  # dictionary voor keys en values van frontmatter
+        for line in lines:
+            if ':' in line:
+                key, value = line.split(':', 1)
+                fm_data[key.strip()] = value.strip()
+            else:
+                print(f"Geen dubbele punt gevonden in frontmatter-regel: '{line}'")
+        return fm_data or {}
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
