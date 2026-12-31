@@ -15,7 +15,8 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             'code': QColor('#ffa500'),    # Orange
             'link_text': QColor('#0000ff'),  # Blue
             'link_url': QColor('#0000cd'),   # MediumBlue
-            'frontmatter': QColor('#800080'),  # Purple
+            'frontmatter': QColor("#AF0BAF"),  # Purple
+            'frontmatter_bg': QColor("#D8C3D8")  # Light Purple Background
         }
 
         
@@ -54,7 +55,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         self.rules.append((QRegularExpression(r'(\[(.*?)\])'), link_text_format))
 
         # Frontmatter
-        frontmatter_format = self._fmt(self.theme['frontmatter'], italic=True)
+        frontmatter_format = self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True)
         self.in_frontmatter = False
 
         # Lists
@@ -65,6 +66,19 @@ class MarkdownHighlighter(QSyntaxHighlighter):
     def _fmt(self, color, bold=False, italic=False, underline=False, strike=False):
         fmt = QTextCharFormat()
         fmt.setForeground(QColor(color))
+        if bold:
+            fmt.setFontWeight(QFont.Weight.Bold)
+        #fmt.setFontWeight(QTextCharFormat.fontWeight.Bold if bold else QTextCharFormat.fontWeight.Normal)
+        fmt.setFontItalic(italic)
+        fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SingleUnderline if underline else QTextCharFormat.UnderlineStyle.NoUnderline)
+        fmt.setFontStrikeOut(strike)
+        return fmt
+
+    def _fmt_bg(self, color, bg=None,bold=False, italic=False, underline=False, strike=False):
+        fmt = QTextCharFormat()
+        fmt.setForeground(QColor(color))
+        if bg:
+            fmt.setBackground(QColor(bg))
         if bold:
             fmt.setFontWeight(QFont.Weight.Bold)
         #fmt.setFontWeight(QTextCharFormat.fontWeight.Bold if bold else QTextCharFormat.fontWeight.Normal)
@@ -90,10 +104,10 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         # Frontmatter handling
         if text.strip() == '---':
             self.in_frontmatter = not self.in_frontmatter
-            self.setFormat(0, len(text), self._fmt(self.theme['frontmatter']))
+            self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
             return
         if self.in_frontmatter:
-            self.setFormat(0, len(text), self._fmt(self.theme['frontmatter']))
+            self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
             return
 
         # Normale regels

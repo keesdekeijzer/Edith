@@ -1020,13 +1020,12 @@ identifier: {identifier}
         
         md_text = self.editor.toPlainText()
         chapter_texts = self.markdown_to_text_per_chapter(md_text)
-        #print("Aantal hoofdstukken:", len(chapter_texts))
 
         naam_zonder_ext = Path(path).stem if not naam else naam
         pathmap = str(Path(path).parent) if not tts else path
 
         for i, chapter_text in enumerate(chapter_texts):
-            nummer_str = str(i + 1).zfill(3)  # 01, 02, etc.
+            nummer_str = str(i + 1).zfill(3)  # 001, 002, etc.
             try:
                 bestand = naam_zonder_ext + f"_deel_{nummer_str}"
                 bestandsnaam = slugify(bestand) + ".txt"
@@ -1037,8 +1036,7 @@ identifier: {identifier}
                         f.write("\n\n")
             except Exception as e:
                 QMessageBox.critical(self, self.meldingen["Fout"], f"{self.meldingen['Fout bij exporteren']}: {e}")
-            #else:
-                #QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"])
+                return  # stop de functie als er een fout optreedt
         QMessageBox.information(self, self.meldingen["Succes"], self.meldingen["Bestand geëxporteerd als tekstbestand per hoofdstuk!"]+f"\n\n{self.meldingen['Aantal hoofdstukken']}: {len(chapter_texts)}")
         
 

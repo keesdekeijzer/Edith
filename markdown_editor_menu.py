@@ -1174,7 +1174,7 @@ class Markdown_Editor_Menu(QMainWindow):
 
 
     def set_font(self, font_name, font_size):
-        font = QFont(font_name, font_size)
+        font = QFont(font_name, int(font_size))
         self.editor.setFont(font)
 
     def favoriete_font(self):
