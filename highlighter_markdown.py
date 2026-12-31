@@ -19,6 +19,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             'frontmatter_bg': QColor("#D8C3D8")  # Light Purple Background
         }
 
+        self.frontmatter_counter = 0
         
         #self.spell_format = QTextCharFormat()
         #self.spell_format.setUnderlineColor(QColor("#ff5555"))
@@ -27,7 +28,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         self.rules = []
 
         # Headings
-        heading_format = self._fmt(self.theme['heading'], bold=True)
+        heading_format = self._fmt_bg(self.theme['heading'], bold=True)
         self.rules.append((QRegularExpression(r'^(#{1,6} .+)$'), heading_format))
 
         # Bold
@@ -74,7 +75,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         fmt.setFontStrikeOut(strike)
         return fmt
 
-    def _fmt_bg(self, color, bg=None,bold=False, italic=False, underline=False, strike=False):
+    def _fmt_bg(self, color, bg="#FFFFFF", bold=False, italic=False, underline=False, strike=False):
         fmt = QTextCharFormat()
         fmt.setForeground(QColor(color))
         if bg:
@@ -103,11 +104,13 @@ class MarkdownHighlighter(QSyntaxHighlighter):
 
         # Frontmatter handling
         if text.strip() == '---':
+            self.frontmatter_counter += 1
             self.in_frontmatter = not self.in_frontmatter
-            self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
-            return
+            #self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
+            #return
         if self.in_frontmatter:
-            self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
+            if self.frontmatter_counter == 1:
+                self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
             return
 
         # Normale regels

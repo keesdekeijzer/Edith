@@ -272,12 +272,7 @@ class Markdown_Editor(Markdown_Editor_Menu):
     def pdf_to_markdown_with_ocr(self, path):
         raw_text = self.pdf_to_text_with_ocr(path)
         return self.pdf_to_markdown(raw_text)
-    
-    def detect_language(self, text: str) -> str:
-        try:
-            return detect(text)
-        except LangDetectException:
-            return "unknown"
+
         
     def ocr_page_with_lang(self, page):
         # Render PDF-pagina als afbeelding

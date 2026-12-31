@@ -7,6 +7,7 @@ import sys
 from PyQt6 import QtWidgets
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QToolBar, QVBoxLayout, QWidget
 from bs4 import BeautifulSoup
+from charset_normalizer import detect
 from markdown import markdown
 import yaml
 from PyQt6.QtGui import QAction, QColor, QFont, QIntValidator, QTextCharFormat, QTextCursor
@@ -41,6 +42,8 @@ from PyQt6.QtCore import QSettings, QStandardPaths
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+
+from langdetect import detect, LangDetectException
 
 class Markdown_Editor_Menu(QMainWindow):
     def __init__(self):
@@ -1941,6 +1944,12 @@ class Markdown_Editor_Menu(QMainWindow):
                 print(f"Geen dubbele punt gevonden in frontmatter-regel: '{line}'")
         return fm_data or {}
 
+    
+    def detect_language(self, text: str) -> str:
+        try:
+            return detect(text)
+        except LangDetectException:
+            return "unknown"
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
