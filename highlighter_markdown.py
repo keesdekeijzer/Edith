@@ -2,24 +2,16 @@ from PyQt6.QtCore import QRegularExpression, QRegularExpression, Qt
 from PyQt6.QtGui import QFont, QSyntaxHighlighter, QTextCursor, QTextCharFormat, QColor, QTextCharFormat
 #from markdown_editor2 import SpellChecker
 #import language_tool_python
+import themes
 
 class MarkdownHighlighter(QSyntaxHighlighter):
     def __init__(self, document, theme=None):
         super().__init__(document)
 
-        self.theme = theme or {
-            'heading': QColor('#ff6347'),  # Tomato
-            'bold': QColor('#1e90ff'),    # DodgerBlue
-            'italic': QColor('#32cd32'),  # LimeGreen
-            'strike': QColor('#8b0000'),  # DarkRed
-            'code': QColor('#ffa500'),    # Orange
-            'link_text': QColor('#0000ff'),  # Blue
-            'link_url': QColor('#0000cd'),   # MediumBlue
-            'frontmatter': QColor("#AF0BAF"),  # Purple
-            'frontmatter_bg': QColor("#D8C3D8")  # Light Purple Background
-        }
+        self.theme = theme or themes.LIGHT_HIGHLIGHTER_THEME
 
-        self.frontmatter_counter = 0
+
+        
         
         #self.spell_format = QTextCharFormat()
         #self.spell_format.setUnderlineColor(QColor("#ff5555"))
@@ -77,6 +69,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
 
     def _fmt_bg(self, color, bg="#FFFFFF", bold=False, italic=False, underline=False, strike=False):
         fmt = QTextCharFormat()
+        #self.frontmatter_counter = 0
         fmt.setForeground(QColor(color))
         if bg:
             fmt.setBackground(QColor(bg))
@@ -104,13 +97,13 @@ class MarkdownHighlighter(QSyntaxHighlighter):
 
         # Frontmatter handling
         if text.strip() == '---':
-            self.frontmatter_counter += 1
+            #self.frontmatter_counter += 1
             self.in_frontmatter = not self.in_frontmatter
             #self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
             #return
         if self.in_frontmatter:
-            if self.frontmatter_counter == 1:
-                self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
+            #if self.frontmatter_counter == 1:
+            self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
             return
 
         # Normale regels
