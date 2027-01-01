@@ -8,6 +8,8 @@ class LineNumberArea(QWidget):
         super().__init__(editor)
         self.codeEditor = editor
 
+
+
     def sizeHint(self):
         return QSize(self.codeEditor.lineNumberAreaWidth(), 0)
 

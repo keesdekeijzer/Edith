@@ -68,7 +68,7 @@ class CodeEditor(QPlainTextEdit):
 
     def lineNumberAreaPaintEvent(self, event):
         painter = QPainter(self.lineNumberArea)
-        painter.fillRect(event.rect(), QColor(240, 240, 240))
+        painter.fillRect(event.rect(), QColor(140, 140, 140))  # Achtergrondkleur van de lijnnummers
 
         block = self.firstVisibleBlock()
         blockNumber = block.blockNumber()
