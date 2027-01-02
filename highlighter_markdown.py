@@ -1,7 +1,5 @@
 from PyQt6.QtCore import QRegularExpression, QRegularExpression, QSettings, Qt
 from PyQt6.QtGui import QFont, QSyntaxHighlighter, QTextCursor, QTextCharFormat, QColor, QTextCharFormat
-#from markdown_editor2 import SpellChecker
-#import language_tool_python
 import themes
 
 class MarkdownHighlighter(QSyntaxHighlighter):
@@ -17,12 +15,6 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         else:
             self.theme = theme or themes.LIGHT_HIGHLIGHTER_THEME
 
-
-        
-        
-        #self.spell_format = QTextCharFormat()
-        #self.spell_format.setUnderlineColor(QColor("#ff5555"))
-        #self.spell_format.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
 
         self.rules = []
 
@@ -76,43 +68,23 @@ class MarkdownHighlighter(QSyntaxHighlighter):
 
     def _fmt_bg(self, color, bg="#FFFFFF", bold=False, italic=False, underline=False, strike=False):
         fmt = QTextCharFormat()
-        #self.frontmatter_counter = 0
         fmt.setForeground(QColor(color))
         if bg:
             fmt.setBackground(QColor(bg))
         if bold:
             fmt.setFontWeight(QFont.Weight.Bold)
-        #fmt.setFontWeight(QTextCharFormat.fontWeight.Bold if bold else QTextCharFormat.fontWeight.Normal)
         fmt.setFontItalic(italic)
         fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SingleUnderline if underline else QTextCharFormat.UnderlineStyle.NoUnderline)
         fmt.setFontStrikeOut(strike)
         return fmt
     
     def highlightBlock(self, text):
-        #frontmatter_counter = 0
-
-        #spellchecker = SpellChecker()
-        #super().highlightBlock(text)
-        #print("2")
-        
-        #errors = spellchecker.check(text)
-        #print("errors:", errors)
-        
-        #for err in errors:
-            #start = err.offset
-            #length = err.errorLength
-            #length = err.error_length
-            #self.setFormat(start, length, self.spell_format)
+        current_block = self.currentBlock()
 
         # Frontmatter handling
         if text.strip() == '---':
-            #frontmatter_counter += 1
-            #print("frontmatter_counter:", frontmatter_counter)
             self.in_frontmatter = not self.in_frontmatter
-            #self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
-            #return
-        if self.in_frontmatter:
-            #if frontmatter_counter == 1:
+        if self.in_frontmatter and current_block.blockNumber() < 10:
             self.setFormat(0, len(text), self._fmt_bg(self.theme['frontmatter'], bg=self.theme['frontmatter_bg'], italic=True))
             return
 

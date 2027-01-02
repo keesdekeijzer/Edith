@@ -1951,6 +1951,25 @@ class Markdown_Editor_Menu(QMainWindow):
         except LangDetectException:
             return "unknown"
 
+
+    def markdown_to_text_per_chapter(self, md_text, strip_frontmatter=True):
+        if strip_frontmatter:
+            md_text = re.sub(r"^---\n.*?\n---\n", "", md_text, flags=re.DOTALL)
+        md_text = ".\n" + md_text  # prepend a dot to ensure the first chapter is detected
+        chapters = self.split_into_chapters(md_text)
+        chapter_texts = []
+        for chapter in chapters:
+            html_0 = markdown(chapter[0])  # chapter[0] is the title of the chapter
+            html_1 = markdown(chapter[1])  # chapter[1] is the content of the chapter
+
+            html = html_0 + "\n\n" + html_1
+
+            soup = BeautifulSoup(html, "html.parser")
+            text = soup.get_text("\n")
+            lines = [line.strip() for line in text.splitlines()]
+            chapter_texts.append("\n".join(lines).strip())
+        return chapter_texts
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = Markdown_Editor_Menu()
